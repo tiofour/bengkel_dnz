@@ -47,13 +47,17 @@ function uploadImage() {
 if (isset($_POST['add_product'])) {
     $name = htmlspecialchars($_POST['name']);
     $description = htmlspecialchars($_POST['description']);
-    $price = htmlspecialchars($_POST['price']);
+    // sanitize price: remove non-digits and cast to integer
+    $priceRaw = isset($_POST['price']) ? $_POST['price'] : '';
+    $price = intval(preg_replace('/[^0-9]/', '', $priceRaw));
     
     $image = uploadImage();
     if ($image === false) return; // Gagal upload
 
-    $query = "INSERT INTO products (name, description, price, image) VALUES ('$name', '$description', '$price', '$image')";
-    mysqli_query($conn, $query);
+    $stmt = mysqli_prepare($conn, "INSERT INTO products (name, description, price, image) VALUES (?, ?, ?, ?)");
+    mysqli_stmt_bind_param($stmt, 'ssis', $name, $description, $price, $image);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
     header("Location: products.php");
 }
 
@@ -147,7 +151,7 @@ if (isset($_GET['delete'])) {
                             <?php endif; ?>
                         </td>
                         <td><?= $row['name']; ?></td>
-                        <td>Rp <?= number_format($row['price'], 0, ',', '.'); ?></td>
+                           <td><?= htmlspecialchars(formatRupiah((int)$row['price'])); ?></td>
                         <td>
                             <a href="products.php?delete=<?= $row['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus?');">Hapus</a>
                         </td>

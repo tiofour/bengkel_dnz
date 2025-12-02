@@ -56,9 +56,14 @@ $gallery = query("SELECT * FROM gallery ORDER BY id DESC LIMIT 8");
             <div class="grid-3">
                 <?php foreach ($services as $service) : ?>
                 <div class="card">
-                    <h3><?= $service['name']; ?></h3>
-                    <p><?= $service['description']; ?></p>
-                    <p class="price"><?= $service['price_range']; ?></p>
+                    <?php if (!empty($service['image'])): ?>
+                        <img src="assets/img/services/<?= htmlspecialchars($service['image']); ?>" alt="<?= htmlspecialchars($service['name']); ?>">
+                    <?php else: ?>
+                        <img src="https://via.placeholder.com/300x200?text=No+Image" alt="No Image">
+                    <?php endif; ?>
+                    <h3><?= htmlspecialchars($service['name']); ?></h3>
+                    <p><?= htmlspecialchars($service['description']); ?></p>
+                    <p class="price"><?= htmlspecialchars(formatServicePrice($service['price_range'])); ?></p>
                 </div>
                 <?php endforeach; ?>
             </div>
@@ -79,7 +84,7 @@ $gallery = query("SELECT * FROM gallery ORDER BY id DESC LIMIT 8");
                     <?php endif; ?>
                     <h3><?= $product['name']; ?></h3>
                     <p><?= $product['description']; ?></p>
-                    <p class="price">Rp <?= number_format($product['price'], 0, ',', '.'); ?></p>
+                    <p class="price"><?= htmlspecialchars(formatRupiah($product['price'])); ?></p>
                 </div>
                 <?php endforeach; ?>
             </div>
